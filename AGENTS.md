@@ -28,3 +28,4 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- Public marketplace data lives in src/lib/listings.ts as clearly-marked demo data until partner listings move to the database; filters are pure functions so they can run on DB rows later.

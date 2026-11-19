@@ -8,8 +8,8 @@ const num = (v: unknown) => (v !== undefined && v !== "" && !isNaN(Number(v)) ? 
 
 export const Route = createFileRoute("/browse")({
   validateSearch: (s: Record<string, unknown>): ListingFilters => ({
-    q: str(s.q), platform: str(s.platform), category: str(s.category), format: str(s.format), market: str(s.market),
-    maxPrice: num(s.maxPrice), minFollowers: num(s.minFollowers), available: s.available === true || s.available === "true" ? true : undefined,
+    q: str(s["q"]), platform: str(s["platform"]), category: str(s["category"]), format: str(s["format"]), market: str(s["market"]),
+    maxPrice: num(s["maxPrice"]), minFollowers: num(s["minFollowers"]), available: s["available"] === true || s["available"] === "true" ? true : undefined,
   }),
   head: () => ({
     meta: [

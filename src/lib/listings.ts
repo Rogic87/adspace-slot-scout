@@ -1,6 +1,6 @@
 // DEMO DATA — sample listings for the public marketplace until partner listings are live.
 export type Platform = "Facebook" | "Instagram" | "TikTok" | "WhatsApp Channel";
-export type AdFormat = "Sponsored post" | "Image ad" | "Video ad" | "Story ad" | "Page mention";
+export type AdFormat = "24hrs story" | "Reel" | "Post" | "Video post" | "Shared page" | "Pinned post";
 
 export interface AdPackage {
   id: string;
@@ -29,29 +29,41 @@ export interface Listing {
 
 export const CATEGORIES = ["News", "Entertainment", "Business", "Lifestyle", "Sports", "Jobs", "Faith", "Food"];
 export const PLATFORMS: Platform[] = ["Facebook", "Instagram", "TikTok", "WhatsApp Channel"];
-export const FORMATS: AdFormat[] = ["Sponsored post", "Image ad", "Video ad", "Story ad", "Page mention"];
+export const FORMATS: AdFormat[] = ["24hrs story", "Reel", "Post", "Video post", "Shared page", "Pinned post"];
 export const MARKETS = ["Nationwide", "Lusaka", "Copperbelt", "Southern", "Eastern"];
 
-const pkg = (id: string, name: string, format: AdFormat, price: number, deliveryHours: number, slotsLeft: number, description: string): AdPackage =>
-  ({ id, name, format, price, deliveryHours, slotsLeft, description });
+// Standard rate card: every page offers the same six ad types, priced from its base "Post" price.
+const RATE_CARD: { format: AdFormat; factor: number; deliveryHours: number; description: string }[] = [
+  { format: "24hrs story", factor: 0.5, deliveryHours: 12, description: "Your ad shown on the page's story for 24 hours." },
+  { format: "Reel", factor: 1.8, deliveryHours: 48, description: "A short vertical video reel featuring your ad." },
+  { format: "Post", factor: 1, deliveryHours: 24, description: "One image post with your caption and link." },
+  { format: "Video post", factor: 1.6, deliveryHours: 48, description: "Your video posted on the page feed." },
+  { format: "Shared page", factor: 0.6, deliveryHours: 12, description: "The page shares your business page or post." },
+  { format: "Pinned post", factor: 2, deliveryHours: 24, description: "Your post pinned to the top of the page for 24 hours." },
+];
+const roundTo = (n: number) => Math.round(n / 50) * 50;
+function rateCard(id: string, postPrice: number, slots = 5): AdPackage[] {
+  return RATE_CARD.map((r, i) => ({ id: `${id}-${i}`, name: r.format, format: r.format, price: Math.max(50, roundTo(postPrice * r.factor)),
+    description: r.description, deliveryHours: r.deliveryHours, slotsLeft: slots }));
+}
 
 export const LISTINGS: Listing[] = [
   { id: "lusaka-times-daily", pageName: "Lusaka Times Daily", platform: "Facebook", category: "News", followers: 412000, market: "Nationwide", audience: "Adults 25–44, 54% male", verified: true, about: "Breaking news and daily updates from across Zambia.", addedDaysAgo: 40, featured: true,
-    packages: [pkg("ltd-1", "Single sponsored post", "Sponsored post", 1200, 24, 6, "One image post with caption and link, pinned for 6 hours."), pkg("ltd-2", "Video feature", "Video ad", 2500, 48, 3, "Your video (up to 60s) posted with a short intro."), pkg("ltd-3", "Shout-out mention", "Page mention", 450, 12, 10, "A brief mention in our evening roundup.")] },
+    packages: rateCard("lusaka-times-daily", 1200) },
   { id: "copperbelt-hustle", pageName: "Copperbelt Hustle", platform: "Facebook", category: "Business", followers: 156000, market: "Copperbelt", audience: "Entrepreneurs 22–40", verified: true, about: "Deals, business tips and opportunities for Kitwe, Ndola and beyond.", addedDaysAgo: 12, featured: true,
-    packages: [pkg("ch-1", "Image ad", "Image ad", 600, 24, 8, "One image ad with call-to-action."), pkg("ch-2", "Weekly promo bundle", "Sponsored post", 1800, 72, 2, "Three posts across one week.")] },
+    packages: rateCard("copperbelt-hustle", 600) },
   { id: "zed-vibes", pageName: "Zed Vibes", platform: "TikTok", category: "Entertainment", followers: 289000, market: "Nationwide", audience: "Youth 18–30", verified: true, about: "Music, comedy and trends from Zambia's young creators.", addedDaysAgo: 5, featured: true,
-    packages: [pkg("zv-1", "Short video ad", "Video ad", 1500, 48, 4, "A 30s video made with your product."), pkg("zv-2", "Story promo", "Story ad", 500, 12, 12, "24-hour story placement.")] },
+    packages: rateCard("zed-vibes", 900) },
   { id: "lusaka-eats", pageName: "Lusaka Eats", platform: "Instagram", category: "Food", followers: 64000, market: "Lusaka", audience: "Food lovers 20–40, 61% female", verified: false, about: "Best restaurants, takeaways and recipes in Lusaka.", addedDaysAgo: 3, featured: false,
-    packages: [pkg("le-1", "Feed post", "Image ad", 400, 24, 5, "One carousel or image post."), pkg("le-2", "Story set", "Story ad", 250, 12, 9, "Three story frames with link.")] },
+    packages: rateCard("lusaka-eats", 400) },
   { id: "zambia-jobs-hub", pageName: "Zambia Jobs Hub", platform: "Facebook", category: "Jobs", followers: 233000, market: "Nationwide", audience: "Job seekers 20–35", verified: true, about: "Vacancies, internships and career advice.", addedDaysAgo: 22, featured: false,
-    packages: [pkg("zj-1", "Vacancy post", "Sponsored post", 350, 12, 15, "Your job advert posted with apply link."), pkg("zj-2", "Featured employer", "Image ad", 900, 24, 3, "Branded post plus pinned for 24 hours.")] },
+    packages: rateCard("zambia-jobs-hub", 350) },
   { id: "chipolopolo-fans", pageName: "Chipolopolo Fans", platform: "Facebook", category: "Sports", followers: 318000, market: "Nationwide", audience: "Football fans 18–45, 72% male", verified: true, about: "Everything Zambian football — matches, transfers and banter.", addedDaysAgo: 60, featured: true,
-    packages: [pkg("cf-1", "Matchday post", "Sponsored post", 1100, 24, 4, "Branded post on matchday."), pkg("cf-2", "Halftime mention", "Page mention", 400, 6, 7, "Mention during live match updates.")] },
+    packages: rateCard("chipolopolo-fans", 1100) },
   { id: "livingstone-life", pageName: "Livingstone Life", platform: "Instagram", category: "Lifestyle", followers: 41000, market: "Southern", audience: "Travel & lifestyle 22–45", verified: false, about: "Tourism, events and lifestyle in Livingstone.", addedDaysAgo: 2, featured: false,
-    packages: [pkg("ll-1", "Feed post", "Image ad", 300, 24, 6, "One image post with tag and caption.")] },
+    packages: rateCard("livingstone-life", 300) },
   { id: "grace-daily", pageName: "Grace Daily Devotions", platform: "WhatsApp Channel", category: "Faith", followers: 98000, market: "Nationwide", audience: "Adults 25–55", verified: true, about: "Daily devotions and community events.", addedDaysAgo: 8, featured: false,
-    packages: [pkg("gd-1", "Channel message", "Sponsored post", 450, 12, 10, "One message with image and link.")] },
+    packages: rateCard("grace-daily", 450) },
 ];
 
 export const getListing = (id: string) => LISTINGS.find((l) => l.id === id);

@@ -30,6 +30,7 @@ function ListingPage() {
   const [selected, setSelected] = useState(l.packages[0]?.id ?? "");
   const [date, setDate] = useState("");
   const pkg = l.packages.find((p) => p.id === selected)!;
+  const book = (name: string) => toast(`${name} selected`, { description: "Checkout (sign-up and mobile money payment) is coming in the next phase." });
   const today = new Date().toISOString().slice(0, 10);
 
   return (
@@ -50,36 +51,33 @@ function ListingPage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <section>
-          <h2 className="text-lg font-semibold">Choose a package</h2>
-          <div className="mt-3 space-y-3" role="radiogroup">
+          <h2 className="text-lg font-semibold">Rate card</h2>
+          <div className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {l.packages.map((p) => (
-              <button key={p.id} role="radio" aria-checked={p.id === selected} onClick={() => setSelected(p.id)} disabled={p.slotsLeft === 0}
-                className={`w-full rounded-xl border bg-card p-4 text-left transition-colors ${p.id === selected ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/50"}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="rounded bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">{p.format}</span>
-                    <h3 className="mt-2 font-semibold">{p.name}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{p.description}</p>
-                  </div>
+              <div key={p.id} className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between ${p.id === selected ? "bg-secondary" : ""}`}>
+                <div className="min-w-0">
+                  <h3 className="font-semibold">{p.name}</h3>
+                  <p className="text-sm text-muted-foreground">{p.description}</p>
+                  <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5" />{formatDelivery(p.deliveryHours)} · {p.slotsLeft} slots left</p>
+                </div>
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
                   <span className="font-display text-xl font-semibold text-primary">{formatKwacha(p.price)}</span>
+                  <Button size="sm" disabled={p.slotsLeft === 0} variant={p.id === selected ? "default" : "outline"}
+                    onClick={() => { setSelected(p.id); book(p.name); }}>Book</Button>
                 </div>
-                <div className="mt-3 flex gap-4 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{formatDelivery(p.deliveryHours)}</span>
-                  <span>{p.slotsLeft} slots left</span>
-                </div>
-              </button>
+              </div>
             ))}
           </div>
         </section>
         <aside className="h-fit rounded-xl border border-border bg-card p-5 lg:sticky lg:top-20">
           <h2 className="font-semibold">Booking summary</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{pkg.name} · {pkg.format}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{pkg.name}</p>
           <label className="mt-4 flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             <span className="flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />Preferred publishing date</span>
             <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="h-10 rounded-lg border border-input bg-background px-2 text-sm text-foreground" />
           </label>
           <div className="mt-4 flex justify-between border-t border-border pt-4"><span className="text-sm">Total</span><span className="font-display text-2xl font-semibold">{formatKwacha(pkg.price)}</span></div>
-          <Button size="lg" className="mt-4 w-full" onClick={() => toast("Checkout is coming next", { description: "Sign-up and mobile money payment are being built in the next phase." })}>Proceed to checkout</Button>
+          <Button size="lg" className="mt-4 w-full" onClick={() => book(pkg.name)}>Proceed to checkout</Button>
           <p className="mt-3 text-xs text-muted-foreground">You'll create an account at checkout. Pay by Airtel Money, MTN MoMo, Zamtel Kwacha or bank transfer.</p>
         </aside>
       </div>

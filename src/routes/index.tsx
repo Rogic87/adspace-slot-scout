@@ -30,7 +30,7 @@ function Home() {
         <div className="container-page py-14 sm:py-20">
           <p className="text-sm font-semibold uppercase tracking-widest text-copper">On-demand social advertising · Zambia</p>
           <h1 className="mt-3 max-w-2xl text-4xl font-bold leading-[1.05] sm:text-6xl">Book Social Ads in Minutes.</h1>
-          <p className="mt-4 max-w-xl text-base opacity-80 sm:text-lg">See real prices from popular Zambian pages, book a slot and pay by mobile money. No negotiating, no endless DMs.</p>
+          <p className="mt-4 max-w-xl text-base opacity-80 sm:text-lg">See real prices from popular Zambian pages, book a slot and pay by mobile money. Fixed prices, no endless DMs.</p>
           <form className="mt-8 flex max-w-xl gap-2" onSubmit={(e) => { e.preventDefault(); navigate({ to: "/browse", search: q ? { q } : {} }); }}>
             <div className="flex flex-1 items-center gap-2 rounded-lg bg-card px-3 text-card-foreground">
               <Search className="h-4 w-4 text-muted-foreground" />

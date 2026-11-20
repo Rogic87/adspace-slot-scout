@@ -7,3 +7,4 @@
 - [ ] Phase 6: advertiser dashboard & publishing proof
 - [ ] Phase 7: admin dashboard
 - [ ] Phase 8: security, testing, installable app
+- [ ] Updated requirements: approve staged store creation and combined booking/material submission plan; resolve term-change and profile choices before implementation

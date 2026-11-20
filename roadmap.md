@@ -7,4 +7,8 @@
 - [ ] Phase 6: advertiser dashboard & publishing proof
 - [ ] Phase 7: admin dashboard
 - [ ] Phase 8: security, testing, installable app
-- [ ] Updated requirements: approve staged store creation and combined booking/material submission plan; resolve term-change and profile choices before implementation
+- [x] Updated requirements: staged store and combined booking/material plan approved; Cloud connected and private storage buckets created
+- [ ] Stage 1: account/profile implementation waits on pending profile choice; storage access policies wait on ownership schema
+- [ ] Store photos: public storage blocked by workspace policy; private bucket created pending public access strategy
+- [ ] Stage 2–5: stores, combined requests, reviews/history and gated manual checkout; term proposals wait on pending fixed-price choice
+- [x] Shared checkout prerequisite and commission rules with focused tests (not yet connected to payment actions)

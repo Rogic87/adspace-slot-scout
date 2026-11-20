@@ -29,3 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 - Public marketplace data lives in src/lib/listings.ts as clearly-marked demo data until partner listings move to the database; filters are pure functions so they can run on DB rows later.
+- Keep checkout eligibility in a shared pure rules module using current terms/material version approvals; server handlers must derive its inputs from persisted records to prevent stale or forged approvals.

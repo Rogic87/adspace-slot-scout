@@ -14,13 +14,98 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      store_packages: {
+        Row: {
+          description: string
+          format: string
+          id: string
+          price: number
+          requirements: string
+          slots: number
+          sort: number
+          store_id: string
+        }
+        Insert: {
+          description?: string
+          format: string
+          id?: string
+          price: number
+          requirements?: string
+          slots?: number
+          sort?: number
+          store_id: string
+        }
+        Update: {
+          description?: string
+          format?: string
+          id?: string
+          price?: number
+          requirements?: string
+          slots?: number
+          sort?: number
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_packages_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stores: {
+        Row: {
+          audience: string
+          category: string
+          created_at: string
+          description: string
+          id: string
+          market: string
+          name: string
+          owner_id: string
+          published: boolean
+          slug: string
+          socials: Json
+          updated_at: string
+        }
+        Insert: {
+          audience?: string
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          market?: string
+          name: string
+          owner_id: string
+          published?: boolean
+          slug: string
+          socials?: Json
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          market?: string
+          name?: string
+          owner_id?: string
+          published?: boolean
+          slug?: string
+          socials?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      store_slug_taken: { Args: { _slug: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

@@ -31,7 +31,7 @@ function Dashboard() {
 
   async function togglePublished(id: string, published: boolean) {
     const { error } = await supabase.from("stores").update({ published: !published }).eq("id", id);
-    if (error) return toast.error("Couldn't update the store.");
+    if (error) { toast.error("Could not update the store."); return; }
     toast.success(published ? "Store hidden from the public" : "Store is live");
     qc.invalidateQueries({ queryKey: ["my-stores", userId] });
   }

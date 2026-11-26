@@ -18,6 +18,7 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as ListingIdRouteImport } from './routes/listing.$id'
 import { Route as StoreSlugRouteImport } from './routes/store.$slug'
+import { Route as ListingIdBookRouteImport } from './routes/listing.$id_.book'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -63,6 +64,11 @@ const StoreSlugRoute = StoreSlugRouteImport.update({
   path: '/store/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListingIdBookRoute = ListingIdBookRouteImport.update({
+  id: '/listing/$id_/book',
+  path: '/listing/$id/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/listing/$id': typeof ListingIdRoute
   '/store/$slug': typeof StoreSlugRoute
+  '/listing/$id/book': typeof ListingIdBookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/listing/$id': typeof ListingIdRoute
   '/store/$slug': typeof StoreSlugRoute
+  '/listing/$id/book': typeof ListingIdBookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/listing/$id': typeof ListingIdRoute
   '/store/$slug': typeof StoreSlugRoute
+  '/listing/$id_/book': typeof ListingIdBookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/listing/$id'
     | '/store/$slug'
+    | '/listing/$id/book'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/listing/$id'
     | '/store/$slug'
+    | '/listing/$id/book'
   id:
     | '__root__'
     | '/'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/listing/$id'
     | '/store/$slug'
+    | '/listing/$id_/book'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   ListingIdRoute: typeof ListingIdRoute
   StoreSlugRoute: typeof StoreSlugRoute
+  ListingIdBookRoute: typeof ListingIdBookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/listing/$id_/book': {
+      id: '/listing/$id_/book'
+      path: '/listing/$id/book'
+      fullPath: '/listing/$id/book'
+      preLoaderRoute: typeof ListingIdBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -229,6 +249,7 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   ListingIdRoute: ListingIdRoute,
   StoreSlugRoute: StoreSlugRoute,
+  ListingIdBookRoute: ListingIdBookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

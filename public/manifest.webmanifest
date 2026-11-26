@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "AdSpace — Book Social Ads in Minutes",
+  "short_name": "AdSpace",
+  "description": "Book advertising on Zambia's top social media pages with clear Kwacha prices. Browse pages, pick a package, send your materials, pay by mobile money.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBFAF6",
+  "theme_color": "#005D37",
+  "categories": ["business", "shopping"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-384.png", "sizes": "384x384", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

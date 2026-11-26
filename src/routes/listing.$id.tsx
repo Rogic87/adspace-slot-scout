@@ -30,7 +30,14 @@ function ListingPage() {
   const [selected, setSelected] = useState(l.packages[0]?.id ?? "");
   const [date, setDate] = useState("");
   const pkg = l.packages.find((p) => p.id === selected)!;
-  const book = (name: string) => toast(`${name} selected`, { description: "Checkout (sign-up and mobile money payment) is coming in the next phase." });
+  const book = (name: string) => toast(`${name} selected`, { description: "Add your advertising materials below, then send your booking request." });
+  const [caption, setCaption] = useState("");
+  const [links, setLinks] = useState("");
+  const [notes, setNotes] = useState("");
+  const submit = () => {
+    if (!caption.trim() && !links.trim()) { toast.error("Add your caption or a link to your materials first."); return; }
+    toast.success("Booking request ready", { description: "The page owner reviews your materials first. Checkout opens only after they approve them." });
+  };
   const today = new Date().toISOString().slice(0, 10);
 
   return (
@@ -77,8 +84,20 @@ function ListingPage() {
             <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="h-10 rounded-lg border border-input bg-background px-2 text-sm text-foreground" />
           </label>
           <div className="mt-4 flex justify-between border-t border-border pt-4"><span className="text-sm">Total</span><span className="font-display text-2xl font-semibold">{formatKwacha(pkg.price)}</span></div>
-          <Button size="lg" className="mt-4 w-full" onClick={() => book(pkg.name)}>Proceed to checkout</Button>
-          <p className="mt-3 text-xs text-muted-foreground">You'll create an account at checkout. Pay by Airtel Money, MTN MoMo, Zamtel Kwacha or bank transfer.</p>
+          <div className="mt-4 space-y-3 border-t border-border pt-4">
+            <h3 className="text-sm font-semibold">Your advertising materials</h3>
+            <textarea value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Post caption" rows={3} className="w-full rounded-lg border border-input bg-background p-2 text-sm" />
+            <label className="block text-xs font-medium text-muted-foreground">Images or videos
+              <input type="file" multiple accept="image/*,video/*" className="mt-1 block w-full text-xs" /></label>
+            <input value={links} onChange={(e) => setLinks(e.target.value)} placeholder="Links to materials (optional)" className="h-10 w-full rounded-lg border border-input bg-background px-2 text-sm" />
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Publishing instructions and notes" rows={2} className="w-full rounded-lg border border-input bg-background p-2 text-sm" />
+          </div>
+          <Button size="lg" className="mt-4 w-full" onClick={submit}>Request Booking</Button>
+          <ol className="mt-3 list-decimal space-y-0.5 pl-4 text-xs text-muted-foreground">
+            <li>Send your request with your materials</li>
+            <li>Page owner accepts and approves your materials</li>
+            <li>Checkout: verify your phone and pay by Airtel Money, MTN MoMo, Zamtel Kwacha or bank</li>
+          </ol>
         </aside>
       </div>
     </div>

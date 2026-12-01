@@ -8,6 +8,13 @@
       "when": 1795614295890,
       "tag": "0000_create_stores",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796112735064,
+      "tag": "0001_booking_workflow_and_payments",
+      "breakpoints": true
     }
   ]
 }

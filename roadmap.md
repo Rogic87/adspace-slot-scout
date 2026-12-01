@@ -12,3 +12,4 @@
 - [ ] Store photos: public storage blocked by workspace policy; private bucket created pending public access strategy
 - [ ] Stage 2–5: stores, combined requests, reviews/history and gated manual checkout; term proposals wait on pending fixed-price choice
 - [x] Shared checkout prerequisite and commission rules with focused tests (not yet connected to payment actions)
+- [ ] Ontech mobile money integration: blocked on dashboard API documentation (authentication, read-only credential check, collection/status contract and webhook signature format) and a secure connection; payment activation also requires persisted booking/material approvals. The suggested webhook URL has not been implemented or published.

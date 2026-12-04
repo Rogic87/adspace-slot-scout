@@ -17,7 +17,7 @@ export const Route = createFileRoute("/store/$slug")({
     const s = loaderData?.store;
     const title = s ? `Advertise with ${s.name} — AdSpace` : "Store unavailable — AdSpace";
     const desc = s ? (s.description.slice(0, 150) || `Book ads with ${s.name} at fixed Kwacha prices.`) : "This store isn't available.";
-    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...(s ? [] : [{ name: "robots", content: "noindex" }])] };
+    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, ...(s ? [] : [{ name: "robots", content: "noindex" }])] };
   },
   notFoundComponent: () => (
     <div className="container-page py-16 text-center"><h1 className="text-2xl font-bold">Store not found</h1>
@@ -77,7 +77,7 @@ function StorePage() {
               <p className="text-xs text-muted-foreground">{p.slots > 0 ? `${p.slots} slots available` : "Fully booked"}</p>
             </div>
             <p className="font-display text-xl font-bold">{formatKwacha(p.price)}</p>
-            <Button disabled={p.slots === 0} onClick={() => toast("Booking requests for stores open in the next update.")}>Request Booking</Button>
+            <Button disabled={p.slots === 0} asChild><Link to="/store/$slug/book" params={{ slug: s.slug }} search={{ pkg: p.id }}>Request Booking</Link></Button>
           </div>
         ))}
       </div>

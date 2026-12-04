@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { formatKwacha } from "@/lib/listings";
+import { listOwnerBookings } from "@/lib/bookings.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     { name: "description", content: "Manage your AdSpace stores, packages, prices and store links." },
     { property: "og:title", content: "Your stores — AdSpace dashboard" },
     { property: "og:description", content: "Manage your AdSpace stores and store links." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Dashboard,
 });
@@ -20,6 +22,7 @@ function Dashboard() {
   const { userId } = Route.useRouteContext();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const { data: bookings, error: bookingError } = useQuery({ queryKey: ["owner-bookings", userId], queryFn: () => listOwnerBookings() });
   const { data: stores, isLoading } = useQuery({
     queryKey: ["my-stores", userId],
     queryFn: async () => {
@@ -51,7 +54,7 @@ function Dashboard() {
           <Button variant="outline" onClick={signOut}>Sign out</Button>
         </div>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">Booking requests will appear here once advertisers start booking.</p>
+      <section className="mt-8"><h2 className="font-display text-2xl font-semibold">Booking requests</h2>{bookingError && <p role="alert" className="mt-3 text-sm text-destructive">Could not load booking requests.</p>}{bookings?.length ? <div className="mt-4 divide-y divide-border border-y border-border">{bookings.map((b) => <Link key={b.id} to="/bookings/$id" params={{ id: b.id }} className="flex flex-wrap justify-between gap-3 py-4 hover:bg-muted"><div><p className="font-semibold">{b.campaign_name}</p><p className="text-xs text-muted-foreground">{b.reference} · {b.package_name} · {b.publishing_date}</p></div><div className="text-right"><p className="font-semibold">{formatKwacha(b.amount_ngwee / 100)}</p><p className="text-xs capitalize text-primary">{b.status}</p></div></Link>)}</div> : <p className="mt-3 text-sm text-muted-foreground">No booking requests yet.</p>}</section>
       {isLoading ? <p className="mt-8 text-muted-foreground">Loading…</p> : !stores?.length ? (
         <div className="mt-8 rounded-lg border border-dashed border-border p-8 text-center">
           <p className="font-semibold">No stores yet</p>

@@ -30,3 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 - Public marketplace data lives in src/lib/listings.ts as clearly-marked demo data until partner listings move to the database; filters are pure functions so they can run on DB rows later.
 - Keep checkout eligibility in a shared pure rules module using current terms/material version approvals; server handlers must derive its inputs from persisted records to prevent stale or forged approvals.
+- Guest bookings use hashed capability tokens kept out of owner-visible tables and URL queries; browser tracking carries the token in the fragment so it is not sent as an HTTP referrer.
+- Booking transitions, slot reservations, payment claims and confirmations use service-only transactional database functions; row locks and a unique active-payment index prevent stale approvals and duplicate charges.
+- Ontech calls use the linked connector gateway server-side; webhook verification accepts the provider's documented signed Python and JavaScript representations and records nonces durably before acknowledging an event.
+- Phone verification fails closed when SMS delivery is not authorized; never issue fake codes or create advertiser auth accounts as a workaround.

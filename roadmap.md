@@ -1,5 +1,6 @@
 # AdSpace roadmap
 - [ ] Complete checkout: persist guest requests and files, private tracking, owner review/revisions/history, phone verification, Ontech collection/status/webhook, and mandatory publication proof; verify the full workflow.
+- [ ] SMS delivery: sender ID confirmed as `adspace`; SMS connector authorization was declined, so phone verification and payment activation stay blocked until SMS access is supplied.
 - [x] Phase 1: design, homepage, browse & filters, listing pages (demo data)
 - [ ] Phase 2: Lovable Cloud, sign-in, profiles & roles
 - [ ] Phase 3: partner dashboard & listings

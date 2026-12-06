@@ -1,18 +1,18 @@
-# AdSpace roadmap
-- [ ] Complete checkout: persist guest requests and files, private tracking, owner review/revisions/history, phone verification, Ontech collection/status/webhook, and mandatory publication proof; verify the full workflow.
-- [ ] SMS delivery: sender ID confirmed as `adspace`; SMS connector authorization was declined, so phone verification and payment activation stay blocked until SMS access is supplied.
-- [x] Phase 1: design, homepage, browse & filters, listing pages (demo data)
-- [ ] Phase 2: Lovable Cloud, sign-in, profiles & roles
-- [ ] Phase 3: partner dashboard & listings
-- [ ] Phase 4: booking & checkout
-- [ ] Phase 5: manual payments & 15% commission ledger
-- [ ] Phase 6: advertiser dashboard & publishing proof
-- [ ] Phase 7: admin dashboard
-- [ ] Phase 8: security, testing, installable app
-- [x] Updated requirements: staged store and combined booking/material plan approved; Cloud connected and private storage buckets created
-- [ ] Stage 1: account/profile implementation waits on pending profile choice; storage access policies wait on ownership schema
-- [ ] Store photos: public storage blocked by workspace policy; private bucket created pending public access strategy
-- [ ] Stage 2–5: stores, combined requests, reviews/history and gated manual checkout; term proposals wait on pending fixed-price choice
-- [x] Shared checkout prerequisite and commission rules with focused tests (not yet connected to payment actions)
-- [x] Ontech secure connection: uploaded Postman collections document the account-balance check; custom connector linked and GET /pay/balance returned HTTP 200. No collection or disbursement was attempted; account mode is not verified.
-- [ ] Ontech checkout activation: requires persisted booking/material approvals and payment records. Webhook verification still needs resolution of conflicting Python versus JavaScript serialization examples; uploaded collections contain no signing details. The suggested webhook URL has not been implemented or published. Live payments also require Ontech activation and sufficient float (the account check reported zero balance).
+# AdSpace launch implementation
+- [ ] Foundation: accounts, profiles, secure roles, open database-backed discovery, store creation/editing and images.
+- [ ] Core: authenticated submission with preserved drafts/files, proposals, materials, scheduling, evidence, confirmation and audit trail.
+- [ ] Persistent native notifications, unread controls, real-time updates and deadline reminders.
+- [ ] Manual refund disputes and secure administrator management.
+- [ ] Meta analytics architecture; credentials/approved permissions may remain external blockers.
+- [ ] Disable active checkout and preserve historical payments.
+- [ ] Verify real multi-account workflow, access boundaries, tests and deployment report.
+
+- [ ] Official per-owner Meta OAuth and secure analytics; missing credentials and App Review approval must be clearly reported.
+
+## Current verification and remaining work
+- Accounts, booking lifecycle, notification persistence, store-save operations and manual dispute operations were implemented; full multi-account verification is still pending.
+- Latest automatic check reported build OK; 14 existing booking/listing/slug tests passed.
+- Still required: real database-backed public discovery replacing demo surfaces; dashboard refinements and visible store-edit navigation; public image display; secure administrator dashboard; official Meta OAuth/analytics and credentials; end-to-end/security testing and full delivery report.
+- Campaign deadline workflow has not been run or published; it is scheduled hourly after publication.
+- No active collection function remains in the booking flow, but old public/demo copy and legacy webhook behavior still require review.
+- Work paused because workspace credits ran out; continuing implementation and validation requires available credits.

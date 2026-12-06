@@ -8,24 +8,11 @@ export async function isSlugTaken(slug: string) {
   return Boolean(data);
 }
 
-/** Publishes a draft for the signed-in user; retries with the next free link if another store grabs it first. */
-export async function publishDraft(draft: StoreDraft, userId: string): Promise<string> {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const slug = await findFreeSlug(draft.name, isSlugTaken);
-    const { data: store, error } = await supabase.from("stores").insert({
-      owner_id: userId, slug, name: draft.name.trim(), description: draft.description.trim(), category: draft.category,
-      market: draft.market, audience: draft.audience.trim(),
-      socials: draft.socials.filter((s) => s.url.trim()).map((s) => ({ platform: s.platform, url: s.url.trim() })),
-      published: true,
-    }).select("id, slug").single();
-    if (error) { if (error.code === "23505") continue; throw error; }
-    const rows = draft.packages.filter((p) => p.enabled).map((p, i) => ({
-      store_id: store.id, format: p.format, price: Math.round(Number(p.price) * 100) / 100,
-      description: p.description.trim(), requirements: p.requirements.trim(), slots: Math.max(0, Math.floor(Number(p.slots) || 0)), sort: i,
-    }));
-    const { error: pErr } = await supabase.from("store_packages").insert(rows);
-    if (pErr) { await supabase.from("stores").delete().eq("id", store.id); throw pErr; }
-    return store.slug;
-  }
-  throw new Error("Could not reserve a store link. Please try again.");
+export async function publishDraft(draft: StoreDraft, _userId: string, images?: { profile: File | null; cover: File | null }): Promise<string> {
+ const { saveManagedStore } = await import('./store-management.functions');
+ const slug = await findFreeSlug(draft.name,isSlugTaken);
+ const form = new FormData();
+ form.set('store',JSON.stringify({slug,name:draft.name.trim(),description:draft.description.trim(),category:draft.category,market:draft.market,audience:draft.audience,socials:draft.socials.filter(s=>s.url.trim()).map(s=>({platform:s.platform,url:s.url.trim()})),published:true,terms:draft.terms??'',public_contact:draft.public_contact??'',packages:draft.packages.filter(p=>p.enabled).map((p,i)=>({format:p.format,price:Number(p.price),description:p.description,requirements:p.requirements,slots:Number(p.slots),sort:i,duration:p.duration??'',conditions:p.conditions??''}))}));
+ if(images?.profile)form.set('profile',images.profile);if(images?.cover)form.set('cover',images.cover);
+ return (await saveManagedStore({data:form})).slug;
 }

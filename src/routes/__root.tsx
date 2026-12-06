@@ -8,8 +8,11 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { supabase } from "@/integrations/supabase/client";
+import type { User } from "@supabase/supabase-js";
+import { SessionContext } from "@/components/SessionContext";
 import { SiteLayout } from "../components/SiteLayout";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -130,13 +133,25 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-
+  const router = useRouter();
+  const [user,setUser] = useState<User|null>(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({data})=>setUser(data.user));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event,session) => {
+      if (!["SIGNED_IN","SIGNED_OUT","USER_UPDATED","PASSWORD_RECOVERY"].includes(event)) return;
+      setUser(session?.user ?? null);
+      if(event === "SIGNED_OUT") { queryClient.cancelQueries(); queryClient.clear(); }
+      router.invalidate();
+      if(event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    });
+    return () => subscription.unsubscribe();
+  }, [queryClient,router]);
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SiteLayout>
+      <SessionContext.Provider value={user}><SiteLayout>
         <Outlet />
-      </SiteLayout>
+      </SiteLayout></SessionContext.Provider>
       <Toaster />
     </QueryClientProvider>
   );

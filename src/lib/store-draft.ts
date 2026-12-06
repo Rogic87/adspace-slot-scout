@@ -1,10 +1,10 @@
 import { FORMATS, PLATFORMS, type AdFormat, type Platform } from "@/lib/listings";
 
-export interface DraftPackage { format: AdFormat; price: string; description: string; requirements: string; slots: string; enabled: boolean }
+export interface DraftPackage { format: AdFormat; price: string; description: string; requirements: string; slots: string; enabled: boolean; duration?: string; conditions?: string }
 export interface DraftSocial { platform: Platform; url: string }
 export interface StoreDraft {
   name: string; description: string; category: string; market: string; audience: string;
-  socials: DraftSocial[]; packages: DraftPackage[];
+  socials: DraftSocial[]; packages: DraftPackage[]; terms?: string; public_contact?: string;
 }
 
 const KEY = "adspace.storeDraft.v1";
@@ -12,7 +12,7 @@ const KEY = "adspace.storeDraft.v1";
 export function emptyDraft(): StoreDraft {
   return {
     name: "", description: "", category: "", market: "Nationwide", audience: "",
-    socials: [{ platform: PLATFORMS[0]!, url: "" }],
+    socials: [{ platform: PLATFORMS[0] ?? "Facebook", url: "" }],
     packages: FORMATS.map((f) => ({ format: f, price: "", description: "", requirements: "", slots: "5", enabled: true })),
   };
 }

@@ -1,0 +1,5 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+export const enrollAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({role:z.enum(['advertiser','page_owner']),name:z.string().max(100).default('')})).handler(async({data,context})=>{const {error}=await context.supabase.rpc('enroll_account',{_role:data.role,_name:data.name});if(error)throw new Error('Could not set up your account.');return {ok:true};});
+export const getAccount=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const [{data:profile,error},{data:roles}]=await Promise.all([context.supabase.from('profiles').select('*').eq('id',context.userId).single(),context.supabase.from('user_roles').select('role').eq('user_id',context.userId)]);if(error||!profile)throw new Error('Could not load account.');return {profile,roles:roles?.map(r=>r.role)??[]};});

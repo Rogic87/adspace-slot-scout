@@ -30,11 +30,13 @@ export async function bookingView(booking: Tables<"bookings">) {
   const paths = [...files.map((f) => f.path), ...(booking.proof_file ? [booking.proof_file] : [])];
   const { data: signed } = paths.length ? await db.storage.from("campaign-materials").createSignedUrls(paths, 600) : { data: [] };
   const urlFor = (path: string) => signed?.find((s) => s.path === path)?.signedUrl ?? "";
-  const [{ data: events }, { data: payments }] = await Promise.all([
+  const [{ data: events }, { data: payments }, { data: proposals }, { data: refunds }] = await Promise.all([
     db.from("booking_events").select("id,kind,actor,detail,created_at").eq("booking_id", booking.id).order("created_at", { ascending: false }).limit(200),
     db.from("booking_payments").select("id,status,amount_ngwee,commission_ngwee,partner_ngwee,transaction_id,provider,created_at").eq("booking_id", booking.id).order("created_at", { ascending: false }).limit(20),
+    db.from("booking_proposals").select("*").eq("booking_id", booking.id).order("created_at", { ascending: false }).limit(100),
+    db.from("refund_requests").select("*").eq("booking_id", booking.id).order("created_at", { ascending: false }).limit(50),
   ]);
-  return { ...booking, links: z.array(z.string()).parse(booking.links), files: files.map((f) => ({ ...f, url: urlFor(f.path) })), proofImage: booking.proof_file ? urlFor(booking.proof_file) : null, events: events ?? [], payments: payments ?? [], checkoutEligible: bookingEligible(booking) };
+  return { ...booking, links: z.array(z.string()).parse(booking.links), files: files.map((f) => ({ ...f, url: urlFor(f.path) })), proofImage: booking.proof_file ? urlFor(booking.proof_file) : null, events: events ?? [], payments: payments ?? [], proposals: proposals ?? [], refunds: refunds ?? [] };
 }
 export async function ontech(path: string, body?: object, idempotency?: string) {
   const api = process.env["UDC_ONTECH_PAYMENTS_API_KEY"], gateway = process.env["LOVABLE_API_KEY"];

@@ -15,7 +15,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as CreateStoreRouteImport } from './routes/create-store'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as BookingIdRouteImport } from './routes/booking.$id'
 import { Route as ListingIdRouteImport } from './routes/listing.$id'
 import { Route as StoreSlugRouteImport } from './routes/store.$slug'
@@ -23,6 +25,8 @@ import { Route as AuthenticatedBookingsIdRouteImport } from './routes/_authentic
 import { Route as ApiPublicOntechWebhookRouteImport } from './routes/api/public/ontech-webhook'
 import { Route as ListingIdBookRouteImport } from './routes/listing.$id_.book'
 import { Route as StoreSlugBookRouteImport } from './routes/store.$slug_.book'
+import { Route as AuthenticatedStoresIdEditRouteImport } from './routes/_authenticated/stores.$id.edit'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,11 +57,22 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const BookingIdRoute = BookingIdRouteImport.update({
   id: '/booking/$id',
   path: '/booking/$id',
@@ -93,6 +108,18 @@ const StoreSlugBookRoute = StoreSlugBookRouteImport.update({
   path: '/store/$slug/book',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedStoresIdEditRoute =
+  AuthenticatedStoresIdEditRouteImport.update({
+    id: '/stores/$id/edit',
+    path: '/stores/$id/edit',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -100,7 +127,9 @@ export interface FileRoutesByFullPath {
   '/browse': typeof BrowseRoute
   '/create-store': typeof CreateStoreRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/booking/$id': typeof BookingIdRoute
   '/listing/$id': typeof ListingIdRoute
   '/store/$slug': typeof StoreSlugRoute
@@ -108,6 +137,8 @@ export interface FileRoutesByFullPath {
   '/api/public/ontech-webhook': typeof ApiPublicOntechWebhookRoute
   '/listing/$id/book': typeof ListingIdBookRoute
   '/store/$slug/book': typeof StoreSlugBookRoute
+  '/stores/$id/edit': typeof AuthenticatedStoresIdEditRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -115,7 +146,9 @@ export interface FileRoutesByTo {
   '/browse': typeof BrowseRoute
   '/create-store': typeof CreateStoreRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/booking/$id': typeof BookingIdRoute
   '/listing/$id': typeof ListingIdRoute
   '/store/$slug': typeof StoreSlugRoute
@@ -123,6 +156,8 @@ export interface FileRoutesByTo {
   '/api/public/ontech-webhook': typeof ApiPublicOntechWebhookRoute
   '/listing/$id/book': typeof ListingIdBookRoute
   '/store/$slug/book': typeof StoreSlugBookRoute
+  '/stores/$id/edit': typeof AuthenticatedStoresIdEditRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -132,7 +167,9 @@ export interface FileRoutesById {
   '/browse': typeof BrowseRoute
   '/create-store': typeof CreateStoreRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/booking/$id': typeof BookingIdRoute
   '/listing/$id': typeof ListingIdRoute
   '/store/$slug': typeof StoreSlugRoute
@@ -140,6 +177,8 @@ export interface FileRoutesById {
   '/api/public/ontech-webhook': typeof ApiPublicOntechWebhookRoute
   '/listing/$id_/book': typeof ListingIdBookRoute
   '/store/$slug_/book': typeof StoreSlugBookRoute
+  '/_authenticated/stores/$id/edit': typeof AuthenticatedStoresIdEditRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -149,7 +188,9 @@ export interface FileRouteTypes {
     | '/browse'
     | '/create-store'
     | '/how-it-works'
+    | '/reset-password'
     | '/dashboard'
+    | '/notifications'
     | '/booking/$id'
     | '/listing/$id'
     | '/store/$slug'
@@ -157,6 +198,8 @@ export interface FileRouteTypes {
     | '/api/public/ontech-webhook'
     | '/listing/$id/book'
     | '/store/$slug/book'
+    | '/stores/$id/edit'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -164,7 +207,9 @@ export interface FileRouteTypes {
     | '/browse'
     | '/create-store'
     | '/how-it-works'
+    | '/reset-password'
     | '/dashboard'
+    | '/notifications'
     | '/booking/$id'
     | '/listing/$id'
     | '/store/$slug'
@@ -172,6 +217,8 @@ export interface FileRouteTypes {
     | '/api/public/ontech-webhook'
     | '/listing/$id/book'
     | '/store/$slug/book'
+    | '/stores/$id/edit'
+    | '/api/workflows/$workflowId/steps'
   id:
     | '__root__'
     | '/'
@@ -180,7 +227,9 @@ export interface FileRouteTypes {
     | '/browse'
     | '/create-store'
     | '/how-it-works'
+    | '/reset-password'
     | '/_authenticated/dashboard'
+    | '/_authenticated/notifications'
     | '/booking/$id'
     | '/listing/$id'
     | '/store/$slug'
@@ -188,6 +237,8 @@ export interface FileRouteTypes {
     | '/api/public/ontech-webhook'
     | '/listing/$id_/book'
     | '/store/$slug_/book'
+    | '/_authenticated/stores/$id/edit'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,12 +248,14 @@ export interface RootRouteChildren {
   BrowseRoute: typeof BrowseRoute
   CreateStoreRoute: typeof CreateStoreRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   BookingIdRoute: typeof BookingIdRoute
   ListingIdRoute: typeof ListingIdRoute
   StoreSlugRoute: typeof StoreSlugRoute
   ApiPublicOntechWebhookRoute: typeof ApiPublicOntechWebhookRoute
   ListingIdBookRoute: typeof ListingIdBookRoute
   StoreSlugBookRoute: typeof StoreSlugBookRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -249,11 +302,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/booking/$id': {
@@ -305,17 +372,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreSlugBookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/stores/$id/edit': {
+      id: '/_authenticated/stores/$id/edit'
+      path: '/stores/$id/edit'
+      fullPath: '/stores/$id/edit'
+      preLoaderRoute: typeof AuthenticatedStoresIdEditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedBookingsIdRoute: typeof AuthenticatedBookingsIdRoute
+  AuthenticatedStoresIdEditRoute: typeof AuthenticatedStoresIdEditRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedBookingsIdRoute: AuthenticatedBookingsIdRoute,
+  AuthenticatedStoresIdEditRoute: AuthenticatedStoresIdEditRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -328,12 +413,14 @@ const rootRouteChildren: RootRouteChildren = {
   BrowseRoute: BrowseRoute,
   CreateStoreRoute: CreateStoreRoute,
   HowItWorksRoute: HowItWorksRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   BookingIdRoute: BookingIdRoute,
   ListingIdRoute: ListingIdRoute,
   StoreSlugRoute: StoreSlugRoute,
   ApiPublicOntechWebhookRoute: ApiPublicOntechWebhookRoute,
   ListingIdBookRoute: ListingIdBookRoute,
   StoreSlugBookRoute: StoreSlugBookRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

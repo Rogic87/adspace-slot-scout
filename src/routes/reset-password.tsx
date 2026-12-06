@@ -1,0 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useEffect,useState,type FormEvent } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { pageHead } from '@/lib/metadata';
+export const Route=createFileRoute('/reset-password')({head:()=>pageHead('Reset your password','Set a new password using your AdSpace recovery link.'),component:ResetPassword});
+function ResetPassword(){const [recovery,setRecovery]=useState(false),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);useEffect(()=>{setRecovery(window.location.hash.includes('type=recovery'));},[]);async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);const f=new FormData(e.currentTarget);try{const password=String(f.get('password'));if(password!==f.get('confirm'))throw new Error('Passwords do not match.');const {error}=await supabase.auth.updateUser({password});if(error)throw error;setNotice('Password updated. You can now log in.');}catch(e){setNotice(e instanceof Error?e.message:'Could not update password.');}finally{setBusy(false);}}return <div className="container-page max-w-md py-12"><h1 className="text-3xl font-bold">Reset your password</h1>{recovery?<form className="mt-6 space-y-4" onSubmit={submit}><label className="block">New password<Input name="password" type="password" required minLength={8}/></label><label className="block">Confirm password<Input name="confirm" type="password" required minLength={8}/></label><Button disabled={busy}>Save new password</Button></form>:<p className="mt-4">Open the recovery link sent to your email.</p>}{notice&&<p role="status" className="mt-4">{notice}</p>}</div>;}

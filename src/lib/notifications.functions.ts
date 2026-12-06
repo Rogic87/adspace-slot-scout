@@ -1,0 +1,5 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+export const listNotifications=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const [{data,error},{count,error:countError}]=await Promise.all([context.supabase.from('notifications').select('*').order('created_at',{ascending:false}).limit(100),context.supabase.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null)]);if(error||countError)throw new Error('Could not load notifications.');return {items:data??[],unread:count??0};});
+export const readNotifications=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid().optional()})).handler(async({data,context})=>{let q=context.supabase.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',context.userId).is('read_at',null);if(data.id)q=q.eq('id',data.id);const {error}=await q;if(error)throw new Error('Could not mark notifications read.');return {ok:true};});

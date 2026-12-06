@@ -1,27 +1,10 @@
-import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { todayZambia, validateFiles } from "@/lib/booking-contract";
-
-type Materials = { caption: string; links: string[]; instructions: string; notes: string };
-export function BookingMaterialsForm({ initial, onSubmit, busy, revision = false }: { initial?: Materials; onSubmit: (form: FormData) => Promise<void>; busy: boolean; revision?: boolean }) {
-  const [error, setError] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); const data = new FormData(event.currentTarget);
-    try { validateFiles(data.getAll("files").filter((v): v is File => typeof v !== "string" && v.size > 0)); await onSubmit(data); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not save. Please try again."); }
-  }
-  return <form onSubmit={submit} className="mt-6 space-y-5">
-    {!revision && <><div className="space-y-2"><Label htmlFor="campaign_name">Campaign or business name</Label><Input id="campaign_name" name="campaign_name" required minLength={2} maxLength={160} /></div><div className="space-y-2"><Label htmlFor="publishing_date">Preferred publishing date</Label><Input id="publishing_date" name="publishing_date" type="date" required min={todayZambia()} /></div></>}
-    <div className="space-y-2"><Label htmlFor="caption">Advertising post / caption</Label><Textarea id="caption" name="caption" rows={5} maxLength={10000} defaultValue={initial?.caption} /></div>
-    <div className="space-y-2"><Label htmlFor="files">Images, graphics or video</Label><Input id="files" name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className="h-auto min-h-10 py-2" /><p className="text-xs text-muted-foreground">Up to 10 files · 8 MB per file · 20 MB total</p></div>
-    <div className="space-y-2"><Label htmlFor="links">External material URLs</Label><Textarea id="links" name="links" rows={3} placeholder="https://…" defaultValue={initial?.links.join("\n")} /></div>
-    <div className="space-y-2"><Label htmlFor="instructions">Campaign and publishing instructions</Label><Textarea id="instructions" name="instructions" rows={3} maxLength={5000} defaultValue={initial?.instructions} /></div>
-    <div className="space-y-2"><Label htmlFor="notes">Additional notes</Label><Textarea id="notes" name="notes" rows={3} maxLength={5000} defaultValue={initial?.notes} /></div>
-    {!revision && <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="materials_later" className="mt-1 accent-primary" />I have more materials to submit before payment.</label>}
-    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    <Button size="lg" className="w-full" disabled={busy}>{busy ? "Saving…" : revision ? "Resubmit materials" : "Submit Booking"}</Button>
-  </form>;
+import { useState,type FormEvent } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { todayZambia,validateFiles } from '@/lib/booking-contract';
+type Materials={caption:string;links:string[];instructions:string;notes:string};
+export function BookingMaterialsForm({initial,onSubmit,busy,revision=false}:{initial?:Materials;onSubmit:(form:FormData)=>Promise<void>;busy:boolean;revision?:boolean}){const [error,setError]=useState(''),[review,setReview]=useState<FormData|null>(null);async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError('');const data=new FormData(e.currentTarget);try{validateFiles(data.getAll('files').filter((v):v is File=>typeof v!=='string'&&v.size>0));if(!revision&&!review){setReview(data);return;}await onSubmit(review??data);}catch(e){setError(e instanceof Error?e.message:'Could not save.');}}
+ return <form onSubmit={submit} className="mt-6 space-y-5"><div className={review?'hidden':'space-y-5'}>{!revision&&<><div><Label htmlFor="campaign_name">Campaign name</Label><Input id="campaign_name" name="campaign_name" required minLength={2} maxLength={160}/></div><div><Label htmlFor="business_name">Business or brand</Label><Input id="business_name" name="business_name" required maxLength={160}/></div><div><Label htmlFor="objective">Campaign objective</Label><Input id="objective" name="objective" maxLength={1000}/></div><div className="grid grid-cols-2 gap-3"><div><Label htmlFor="publishing_date">Publication date</Label><Input id="publishing_date" name="publishing_date" type="date" required min={todayZambia()}/></div><div><Label htmlFor="publishing_time">Time (Zambia)</Label><Input id="publishing_time" name="publishing_time" type="time" required defaultValue="12:00"/></div></div></>}<div><Label htmlFor="caption">Advertising post / caption</Label><Textarea id="caption" name="caption" rows={5} maxLength={10000} defaultValue={initial?.caption}/></div><div><Label htmlFor="files">Images, graphics or video</Label><Input id="files" name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className="h-auto py-2"/><p className="text-xs text-muted-foreground">Up to 10 files · 8 MB each · 20 MB total</p></div><div><Label htmlFor="links">Campaign material and reference links</Label><Textarea id="links" name="links" rows={3} defaultValue={initial?.links.join('\n')}/></div><div><Label htmlFor="instructions">Instructions and special requirements</Label><Textarea id="instructions" name="instructions" rows={3} maxLength={5000} defaultValue={initial?.instructions}/></div><div><Label htmlFor="notes">Additional notes</Label><Textarea id="notes" name="notes" rows={3} maxLength={5000} defaultValue={initial?.notes}/></div></div>{review&&<section className="space-y-3 border-y border-border py-5"><h2 className="font-display text-xl font-semibold">Review your request</h2>{['campaign_name','business_name','objective','publishing_date','publishing_time','caption','links','instructions','notes'].map(k=>review.get(k)?<div key={k}><p className="text-xs capitalize text-muted-foreground">{k.replaceAll('_',' ')}</p><p className="whitespace-pre-wrap break-words text-sm">{String(review.get(k))}</p></div>:null)}<ul className="text-sm">{review.getAll('files').filter((v):v is File=>typeof v!=='string'&&v.size>0).map(f=><li key={f.name}>{f.name}</li>)}</ul><Button type="button" variant="outline" onClick={()=>setReview(null)}>Edit request</Button></section>}{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<Button size="lg" className="w-full" disabled={busy}>{busy?'Saving…':revision?'Resubmit materials':review?'Submit Booking':'Review Booking'}</Button></form>;
 }

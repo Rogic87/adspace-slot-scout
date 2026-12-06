@@ -168,7 +168,7 @@
 
 @layer base {
   body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0; }
 }
 
 @utility container-page {
@@ -178,3 +178,7 @@
   padding-inline: 1rem;
   @media (width >= 640px) { padding-inline: 1.5rem; }
 }
+
+:root { --google-bg: #FFFFFF; --google-border: #747775; --google-text: #1F1F1F; }
+.dark { --google-bg: #131314; --google-border: #8E918F; --google-text: #E3E3E3; }
+.google-sign-in { background: var(--google-bg); border: 1px solid var(--google-border); color: var(--google-text); font-weight: 500; font-size: 14px; line-height: 20px; gap: 10px; padding-inline: 12px; }

@@ -1,0 +1,46 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "0.0.0-dev.70",
+  "workflowId": "deadline-reminders",
+  "description": "Notify advertisers and page owners about approaching and missed publication deadlines.",
+  "workflowVersion": "v1",
+  "triggers": [
+    {
+      "id": "publication-deadlines",
+      "schedule": {
+        "cadence": {
+          "hourly": {}
+        },
+        "timeZone": "Africa/Lusaka",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Check publication deadlines",
+        "step": {
+          "stepId": "check-deadlines",
+          "description": "Checks accepted and scheduled campaigns in AdSpace.\n- Notifies both parties once when publication is due within 24 hours.\n- Marks campaigns overdue when their deadline has passed without a screenshot.\n- Notifies both parties about overdue campaigns.\n- Does not collect payments or issue refunds.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}

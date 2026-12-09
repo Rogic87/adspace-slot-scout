@@ -20,12 +20,13 @@ export const getPublicStore = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const sb = publicClient();
     const { data: store, error } = await sb.from("stores")
-      .select("id, slug, name, description, category, market, audience, socials, created_at, store_packages(id, format, price, description, requirements, slots, sort)")
+      .select("id, slug, name, description, category, market, audience, followers, profile_path, socials, created_at, store_packages(id, format, price, description, requirements, slots, sort)")
       .eq("slug", data.slug).eq("published", true).maybeSingle();
     if (error) { console.error(error); return null; }
     if (!store) return null;
     return {
       ...store,
+      profileUrl: store.profile_path ? `${import.meta.env['VITE_SUPABASE_URL']}/storage/v1/object/public/store-images/${store.profile_path}` : null,
       socials: (store.socials ?? []) as { platform: string; url: string }[],
       store_packages: [...store.store_packages].sort((a, b) => a.sort - b.sort).map((p) => ({ ...p, price: Number(p.price) })),
     };

@@ -1,18 +1,11 @@
-# AdSpace launch implementation
-- [ ] Foundation: accounts, profiles, secure roles, open database-backed discovery, store creation/editing and images.
-- [ ] Core: authenticated submission with preserved drafts/files, proposals, materials, scheduling, evidence, confirmation and audit trail.
-- [ ] Persistent native notifications, unread controls, real-time updates and deadline reminders.
-- [ ] Manual refund disputes and secure administrator management.
-- [ ] Meta analytics architecture; credentials/approved permissions may remain external blockers.
-- [ ] Disable active checkout and preserve historical payments.
-- [ ] Verify real multi-account workflow, access boundaries, tests and deployment report.
+# Current AdSpace work
+- [ ] Simplify store create/edit, profile-only uploads and follower counts.
+- [ ] Remove booking date picker and use Book labels; preserve real booking submission and campaign drafts.
+- [ ] Creator copy controls with attribution and actual permanent store links.
+- [ ] Separate advertiser/page-owner dashboard views with scoped real totals and booking actions.
+- [ ] Verify mobile/desktop pages, rules and account access.
+- [ ] Automatic WhatsApp notifications: waiting for Business connection (connection declined); approved templates and delivery setup also required.
 
-- [ ] Official per-owner Meta OAuth and secure analytics; missing credentials and App Review approval must be clearly reported.
-
-## Current verification and remaining work
-- Accounts, booking lifecycle, notification persistence, store-save operations and manual dispute operations were implemented; full multi-account verification is still pending.
-- Latest automatic check reported build OK; 14 existing booking/listing/slug tests passed.
-- Still required: real database-backed public discovery replacing demo surfaces; dashboard refinements and visible store-edit navigation; public image display; secure administrator dashboard; official Meta OAuth/analytics and credentials; end-to-end/security testing and full delivery report.
-- Campaign deadline workflow has not been run or published; it is scheduled hourly after publication.
-- No active collection function remains in the booking flow, but old public/demo copy and legacy webhook behavior still require review.
-- Work paused because workspace credits ran out; continuing implementation and validation requires available credits.
+## Other launch work still pending
+- Official Meta per-owner OAuth requires credentials and App Review.
+- Administrator management, full multi-account lifecycle verification and deadline workflow deployment remain pending.

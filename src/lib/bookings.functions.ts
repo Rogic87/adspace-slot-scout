@@ -1,18 +1,18 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { accessSchema, bookingInputSchema, materialSchema, attachmentSchema } from './booking-contract';
+import { accessSchema, bookingInputSchema, materialSchema, attachmentSchema, initialBookingDeadline } from './booking-contract';
 const formValidator=(data:FormData)=>{if(!(data instanceof FormData))throw new Error('Invalid campaign form');return data;};
 const formFiles=(data:FormData)=>data.getAll('files').filter((v):v is File=>typeof v!=='string'&&v.size>0);
 const formMaterials=(data:FormData)=>({caption:String(data.get('caption')??''),links:String(data.get('links')??'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean),instructions:String(data.get('instructions')??''),notes:String(data.get('notes')??'')});
 export const submitBooking=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(formValidator).handler(async({data,context})=>{
- const input=bookingInputSchema.parse({...formMaterials(data),package_id:data.get('package_id'),campaign_name:data.get('campaign_name'),publishing_date:data.get('publishing_date')});
- const time=z.string().regex(/^\d{2}:\d{2}$/).parse(data.get('publishing_time')??'12:00'); const deadline=new Date(`${input.publishing_date}T${time}:00+02:00`);if(!Number.isFinite(deadline.getTime())||deadline.getTime()<=Date.now())throw new Error('Choose an upcoming publication date and time.');
+ const input=bookingInputSchema.parse({...formMaterials(data),package_id:data.get('package_id'),campaign_name:data.get('campaign_name'),publishing_date:initialBookingDeadline().slice(0,10)});
+ const deadline=new Date(initialBookingDeadline());
  const id=z.string().uuid().parse(data.get('submission_key'));const {data:existing}=await context.supabase.from('bookings').select('id').eq('advertiser_id',context.userId).eq('submission_key',id).maybeSingle();if(existing)return {id:existing.id};
  const {data:profile}=await context.supabase.from('profiles').select('display_name,suspended').eq('id',context.userId).single();if(!profile||profile.suspended)throw new Error('Your account cannot submit bookings.');
  const {data:user}=await context.supabase.auth.getUser();if(!user.user)throw new Error('Sign in before submitting.');
  const {uploadFiles,removeFiles}=await import('./bookings.server');const files=await uploadFiles(id,formFiles(data));const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
- try {const {data:bookingId,error}=await db.rpc('submit_launch_booking',{_id:id,_actor:context.userId,_name:profile.display_name,_email:user.user.email??'',_package:input.package_id,_data:{...input,business_name:z.string().max(160).parse(data.get('business_name')??''),objective:z.string().max(1000).parse(data.get('objective')??''),deadline_at:deadline.toISOString(),files}});if(error||!bookingId)throw new Error('Could not submit. Check availability and the publication date.');return {id:bookingId};}catch(e){await removeFiles(files);throw e;}
+ try {const {data:bookingId,error}=await db.rpc('submit_launch_booking',{_id:id,_actor:context.userId,_name:profile.display_name,_email:user.user.email??'',_package:input.package_id,_data:{...input,business_name:z.string().max(160).parse(data.get('business_name')??''),objective:z.string().max(1000).parse(data.get('objective')??''),deadline_at:deadline.toISOString(),files}});if(error||!bookingId)throw new Error('Could not submit. Check package availability.');return {id:bookingId};}catch(e){await removeFiles(files);throw e;}
 });
 export const listOwnerBookings=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const {data,error}=await context.supabase.from('bookings').select('id,reference,campaign_name,package_name,amount_ngwee,lifecycle,deadline_at,publishing_date,created_at,owner_id,advertiser_id,advertiser_name').order('created_at',{ascending:false}).limit(200);if(error)throw new Error('Could not load bookings.');return data;});
 export const getOwnerBooking=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid()})).handler(async({data,context})=>{const {data:booking,error}=await context.supabase.from('bookings').select('*').eq('id',data.id).maybeSingle();if(error||!booking)throw new Error('Booking not found.');const {bookingView}=await import('./bookings.server');return {...await bookingView(booking),viewerId:context.userId};});

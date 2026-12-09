@@ -3,7 +3,8 @@ import { Copy, Share2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageAvatar } from "@/components/ListingCard";
-import { formatKwacha } from "@/lib/listings";
+import { formatKwacha, formatFollowers } from "@/lib/listings";
+import { publicStoreUrl,storeShareText } from "@/lib/store-sharing";
 import { getPublicStore } from "@/lib/stores.functions";
 
 export const Route = createFileRoute("/store/$slug")({
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/store/$slug")({
   },
   head: ({ loaderData }) => {
     const s = loaderData?.store;
-    const title = s ? `Advertise with ${s.name} — AdSpace` : "Store unavailable — AdSpace";
+    const title = s ? `Book Advertising on ${s.name} on ADSPACE` : "Store unavailable — AdSpace";
     const desc = s ? (s.description.slice(0, 150) || `Book ads with ${s.name} at fixed Kwacha prices.`) : "This store isn't available.";
     return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, ...(s ? [] : [{ name: "robots", content: "noindex" }])] };
   },
@@ -29,8 +30,8 @@ export const Route = createFileRoute("/store/$slug")({
 function StorePage() {
   const { store: s } = Route.useLoaderData();
   const { published } = Route.useSearch();
-  const url = typeof window !== "undefined" ? `${window.location.origin}/store/${s.slug}` : `/store/${s.slug}`;
-  const shareText = `Advertise with ${s.name} on AdSpace: ${url}`;
+  const url = publicStoreUrl(s.slug);
+  const shareText = storeShareText(s.name,s.slug);
 
   async function share() {
     if (navigator.share) { try { await navigator.share({ title: s.name, url }); } catch { /* cancelled */ } }
@@ -62,6 +63,7 @@ function StorePage() {
       </div>
       <p className="mt-4 max-w-2xl whitespace-pre-line">{s.description}</p>
       {s.audience && <p className="mt-2 text-sm"><span className="font-semibold">Audience:</span> {s.audience}</p>}
+      {s.followers!==null&&<p className="mt-3 text-sm font-semibold">{formatFollowers(s.followers)} followers <span className="font-normal text-muted-foreground">· Owner-reported</span></p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {s.socials.map((so) => <a key={so.url} href={so.url} target="_blank" rel="noreferrer nofollow" className="rounded-full border border-border px-3 py-1 text-sm hover:bg-muted">{so.platform}</a>)}
       </div>
@@ -72,15 +74,13 @@ function StorePage() {
           <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{p.format}</p>
-              {p.description && <p className="text-sm text-muted-foreground">{p.description}</p>}
-              {p.requirements && <p className="text-xs text-muted-foreground">Requirements: {p.requirements}</p>}
-              <p className="text-xs text-muted-foreground">{p.slots > 0 ? `${p.slots} slots available` : "Fully booked"}</p>
             </div>
             <p className="font-display text-xl font-bold">{formatKwacha(p.price)}</p>
-            <Button disabled={p.slots === 0} asChild><Link to="/store/$slug/book" params={{ slug: s.slug }} search={{ pkg: p.id }}>Request Booking</Link></Button>
+            <Button disabled={p.slots === 0} asChild><Link to="/store/$slug/book" params={{ slug: s.slug }} search={{ pkg: p.id }}>Book</Link></Button>
           </div>
         ))}
       </div>
+      <p className="mt-8 text-sm text-muted-foreground">Own a page? <Link to="/create-store" className="font-semibold text-primary">Create your ADSPACE store</Link></p>
     </div>
   );
 }

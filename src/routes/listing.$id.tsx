@@ -1,10 +1,10 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { BadgeCheck, CalendarDays, Clock, Users } from "lucide-react";
+import { BadgeCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageAvatar } from "@/components/ListingCard";
-import { formatDelivery, formatFollowers, formatKwacha, getListing } from "@/lib/listings";
+import { formatFollowers, formatKwacha, getListing } from "@/lib/listings";
 
 export const Route = createFileRoute("/listing/$id")({
   loader: ({ params }) => {
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/listing/$id")({
     const l = loaderData?.listing;
     const title = l ? `Advertise on ${l.pageName} — AdSpace` : "Listing unavailable — AdSpace";
     const desc = l ? `${l.platform} page with ${formatFollowers(l.followers)} followers. ${l.packages.length} ad packages with clear Kwacha prices.` : "This advertising space is not available.";
-    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }] };
+    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
   },
   notFoundComponent: () => (
     <div className="container-page py-16 text-center"><h1 className="text-2xl font-bold">Space not found</h1>
@@ -28,11 +28,9 @@ export const Route = createFileRoute("/listing/$id")({
 function ListingPage() {
   const { listing: l } = Route.useLoaderData();
   const [selected, setSelected] = useState(l.packages[0]?.id ?? "");
-  const [date, setDate] = useState("");
   const pkg = l.packages.find((p) => p.id === selected)!;
   const navigate = useNavigate();
-  const book = (pkgId: string) => navigate({ to: "/listing/$id/book", params: { id: l.id }, search: { pkg: pkgId, date } });
-  const today = new Date().toISOString().slice(0, 10);
+  const book = (pkgId: string) => navigate({ to: "/listing/$id/book", params: { id: l.id }, search: { pkg: pkgId } });
 
   return (
     <div className="container-page py-8">
@@ -58,8 +56,6 @@ function ListingPage() {
               <div key={p.id} className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between ${p.id === selected ? "bg-secondary" : ""}`}>
                 <div className="min-w-0">
                   <h3 className="font-semibold">{p.name}</h3>
-                  <p className="text-sm text-muted-foreground">{p.description}</p>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5" />{formatDelivery(p.deliveryHours)} · {p.slotsLeft} slots left</p>
                 </div>
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
                   <span className="font-display text-xl font-semibold text-primary">{formatKwacha(p.price)}</span>
@@ -73,17 +69,9 @@ function ListingPage() {
         <aside className="h-fit rounded-xl border border-border bg-card p-5 lg:sticky lg:top-20">
           <h2 className="font-semibold">Booking summary</h2>
           <p className="mt-2 text-sm text-muted-foreground">{pkg.name}</p>
-          <label className="mt-4 flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-            <span className="flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />Preferred publishing date</span>
-            <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="h-10 rounded-lg border border-input bg-background px-2 text-sm text-foreground" />
-          </label>
           <div className="mt-4 flex justify-between border-t border-border pt-4"><span className="text-sm">Total</span><span className="font-display text-2xl font-semibold">{formatKwacha(pkg.price)}</span></div>
-          <Button size="lg" className="mt-4 w-full" onClick={() => book(pkg.id)}>Request Booking</Button>
-          <ol className="mt-3 list-decimal space-y-0.5 pl-4 text-xs text-muted-foreground">
-            <li>Send your request with your materials</li>
-            <li>Page owner accepts and approves your materials</li>
-            <li>Checkout: verify your phone and pay by Airtel Money, MTN MoMo, Zamtel Kwacha or bank</li>
-          </ol>
+          <Button size="lg" className="mt-4 w-full" onClick={() => book(pkg.id)}>Book</Button>
+
         </aside>
       </div>
     </div>

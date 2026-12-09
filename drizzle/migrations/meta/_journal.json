@@ -29,6 +29,13 @@
       "when": 1796518252260,
       "tag": "0003_launch_store_security_and_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796777324384,
+      "tag": "0004_simple_store_followers_dashboard_totals",
+      "breakpoints": true
     }
   ]
 }

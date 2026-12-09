@@ -22,3 +22,5 @@ export function validateFiles(files: File[]) {
   for (const f of files) if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/.test(f.type) || f.size > 8 * 1024 * 1024 || f.size === 0) throw new Error("Use JPG, PNG, WebP, GIF, MP4, WebM or MOV files up to 8 MB each.");
 }
 export function toNgwee(amount: number) { const value = Math.round(amount * 100); if (!Number.isFinite(amount) || !Number.isSafeInteger(value) || value < 0 || Math.abs(value / 100 - amount) > 0.000001) throw new Error("Invalid payment amount"); return value; }
+/** Initial bookings get a two-day window; owners can propose a different deadline. */
+export function initialBookingDeadline(now = Date.now()) { return new Date(now + 48 * 60 * 60 * 1000).toISOString(); }

@@ -558,6 +558,7 @@ export type Database = {
           cover_path: string | null
           created_at: string
           description: string
+          followers: number | null
           id: string
           market: string
           name: string
@@ -577,6 +578,7 @@ export type Database = {
           cover_path?: string | null
           created_at?: string
           description?: string
+          followers?: number | null
           id?: string
           market?: string
           name: string
@@ -595,6 +597,7 @@ export type Database = {
           cover_path?: string | null
           created_at?: string
           description?: string
+          followers?: number | null
           id?: string
           market?: string
           name?: string
@@ -664,6 +667,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      dashboard_totals: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: Json
       }
       enroll_account: {
         Args: { _name?: string; _role: Database["public"]["Enums"]["app_role"] }

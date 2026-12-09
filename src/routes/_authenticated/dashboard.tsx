@@ -1,86 +1,40 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, ExternalLink, Plus } from "lucide-react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { formatKwacha } from "@/lib/listings";
-import { listOwnerBookings } from "@/lib/bookings.functions";
-
-export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [
-    { title: "Your stores — AdSpace dashboard" },
-    { name: "description", content: "Manage your AdSpace stores, packages, prices and store links." },
-    { property: "og:title", content: "Your stores — AdSpace dashboard" },
-    { property: "og:description", content: "Manage your AdSpace stores and store links." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
-  ] }),
-  component: Dashboard,
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { queryOptions,useSuspenseQuery,useMutation,useQueryClient } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { getAccount,enrollAccount } from '@/lib/account.functions';
+import { getDashboard,setStorePublished } from '@/lib/dashboard.functions';
+import { estimatedShares } from '@/lib/dashboard-rules';
+import { publicStoreUrl,storeShareText } from '@/lib/store-sharing';
+import { formatKwacha } from '@/lib/listings';
+import { STATUS_LABELS } from '@/lib/launch-rules';
+import { pageHead } from '@/lib/metadata';
+const accountQuery=(userId:string)=>queryOptions({queryKey:['dashboard-account',userId],queryFn:()=>getAccount()});
+const dashQuery=(userId:string,role:'advertiser'|'page_owner',filter:string,page:number)=>queryOptions({queryKey:['dashboard',userId,role,filter,page],queryFn:()=>getDashboard({data:{role,filter,page}})});
+export const Route=createFileRoute('/_authenticated/dashboard')({
+ validateSearch:(s:Record<string,unknown>):{role?:string;filter?:string;page?:number}=>({...typeof s['role']==='string'?{role:s['role']}:{},...typeof s['filter']==='string'?{filter:s['filter']}:{},...typeof s['page']==='number'?{page:s['page']}:{}}),
+ loader:({context})=>context.queryClient.ensureQueryData(accountQuery(context.userId)),
+ head:()=>pageHead('Your dashboard','Track your bookings, advertising stores, campaign proof and estimated booking value.'),
+ errorComponent:()=> <div className="container-page py-10"><p role="alert">Could not load your dashboard. Please refresh and try again.</p></div>,
+ notFoundComponent:()=> <div className="container-page py-10">Dashboard unavailable.</div>,component:Dashboard,
 });
-
-function Dashboard() {
-  const { userId } = Route.useRouteContext();
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  const { data: bookings, error: bookingError } = useQuery({ queryKey: ["owner-bookings", userId], queryFn: () => listOwnerBookings() });
-  const { data: stores, isLoading } = useQuery({
-    queryKey: ["my-stores", userId],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("stores").select("id, slug, name, published, store_packages(format, price)").eq("owner_id", userId).order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  async function togglePublished(id: string, published: boolean) {
-    const { error } = await supabase.from("stores").update({ published: !published }).eq("id", id);
-    if (error) { toast.error("Could not update the store."); return; }
-    toast.success(published ? "Store hidden from the public" : "Store is live");
-    qc.invalidateQueries({ queryKey: ["my-stores", userId] });
-  }
-
-  async function signOut() {
-    await qc.cancelQueries(); qc.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
-
-  return (
-    <div className="container-page py-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold">Your stores</h1>
-        <div className="flex gap-2">
-          <Button asChild><Link to="/create-store"><Plus className="h-4 w-4" />Create a Store</Link></Button>
-          <Button variant="outline" onClick={signOut}>Sign out</Button>
-        </div>
-      </div>
-      <section className="mt-8"><h2 className="font-display text-2xl font-semibold">Booking requests</h2>{bookingError && <p role="alert" className="mt-3 text-sm text-destructive">Could not load booking requests.</p>}{bookings?.length ? <div className="mt-4 divide-y divide-border border-y border-border">{bookings.map((b) => <Link key={b.id} to="/bookings/$id" params={{ id: b.id }} className="flex flex-wrap justify-between gap-3 py-4 hover:bg-muted"><div><p className="font-semibold">{b.campaign_name}</p><p className="text-xs text-muted-foreground">{b.reference} · {b.package_name} · {b.publishing_date}</p></div><div className="text-right"><p className="font-semibold">{formatKwacha(b.amount_ngwee / 100)}</p><p className="text-xs capitalize text-primary">{b.lifecycle}</p></div></Link>)}</div> : <p className="mt-3 text-sm text-muted-foreground">No booking requests yet.</p>}</section>
-      {isLoading ? <p className="mt-8 text-muted-foreground">Loading…</p> : !stores?.length ? (
-        <div className="mt-8 rounded-lg border border-dashed border-border p-8 text-center">
-          <p className="font-semibold">No stores yet</p>
-          <Link to="/create-store" className="mt-2 inline-block font-semibold text-primary">Create your first store</Link>
-        </div>
-      ) : (
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {stores.map((s) => {
-            const url = `${window.location.origin}/store/${s.slug}`;
-            return (
-              <div key={s.id} className="rounded-lg border border-border bg-card p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div><h2 className="font-display text-xl font-semibold">{s.name}</h2><p className="text-sm text-muted-foreground">/store/{s.slug}</p></div>
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${s.published ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{s.published ? "Live" : "Hidden"}</span>
-                </div>
-                <p className="mt-3 text-sm">{s.store_packages.length} packages · from {formatKwacha(Math.min(...s.store_packages.map((p) => Number(p.price))))}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(url); toast.success("Link copied"); }}><Copy className="h-4 w-4" />Copy link</Button>
-                  <Button size="sm" variant="outline" asChild><Link to="/store/$slug" params={{ slug: s.slug }}><ExternalLink className="h-4 w-4" />View</Link></Button>
-                  <Button size="sm" variant="ghost" onClick={() => togglePublished(s.id, s.published)}>{s.published ? "Hide store" : "Make live"}</Button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
+function Dashboard(){const {userId}=Route.useRouteContext(),{data:account}=useSuspenseQuery(accountQuery(userId)),search=Route.useSearch(),qc=useQueryClient(),enroll=useServerFn(enrollAccount);
+ const role=search.role==='advertiser'?'advertiser':search.role==='page_owner'?'page_owner':account.roles.includes('page_owner')?'page_owner':'advertiser';
+ const add=useMutation({mutationFn:()=>enroll({data:{role,name:''}}),onSuccess:()=>qc.invalidateQueries({queryKey:['dashboard-account',userId]})});
+ return <div className="container-page py-8"><nav className="mb-6 flex gap-2" aria-label="Dashboard role"><Button variant={role==='page_owner'?'default':'outline'} asChild><Link to="/dashboard" search={{role:'page_owner'}}>Page owner</Link></Button><Button variant={role==='advertiser'?'default':'outline'} asChild><Link to="/dashboard" search={{role:'advertiser'}}>Advertiser</Link></Button></nav><h1 className="font-display text-3xl font-bold">{role==='page_owner'?'Page owner dashboard':'Advertiser dashboard'}</h1>{!account.roles.includes(role)?<div className="mt-6"><p className="mb-3">Set up your {role==='page_owner'?'page owner':'advertiser'} account to continue.</p><Button onClick={()=>add.mutate()} disabled={add.isPending}>Continue as {role==='page_owner'?'page owner':'advertiser'}</Button>{add.error&&<p role="alert">{add.error.message}</p>}</div>:<DashboardContent userId={userId} role={role}/>}</div>;
+}
+function DashboardContent({userId,role}:{userId:string;role:'advertiser'|'page_owner'}){
+ const search=Route.useSearch(),filter=['pending','active','published','completed'].includes(search.filter??'')?search.filter!:'all',page=Math.max(1,Math.floor(search.page??1)),qc=useQueryClient(),toggle=useServerFn(setStorePublished);
+ const {data:d}=useSuspenseQuery(dashQuery(userId,role,filter,page)),shares=estimatedShares(d.totals.completedNgwee);
+ const mutation=useMutation({mutationFn:toggle,onSuccess:()=>{qc.invalidateQueries({queryKey:['dashboard',userId]});qc.invalidateQueries({queryKey:['public-store']});},onError:()=>toast.error('Could not change store visibility.')});
+ async function copy(slug:string){try{await navigator.clipboard.writeText(publicStoreUrl(slug));toast.success('Link copied');}catch{toast.error('Could not copy. Open the store and copy its address.');}}
+ const metrics=[['Total bookings',d.totals.total],['Pending',d.totals.pending],['Active',d.totals.active],['Completed',d.totals.completed]] as const;
+ return <><div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map(([name,value])=><div key={name} className="rounded-lg border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{name}</p><p className="mt-1 font-display text-3xl font-bold">{value}</p></div>)}</div>
+ <div className="mt-4 rounded-lg bg-secondary p-5"><p className="text-sm">{role==='page_owner'?'Estimated earnings on completed ads':'Total booked campaign value'}</p><strong className="mt-1 block font-display text-3xl">{formatKwacha((role==='page_owner'?shares.partner:d.totals.bookedNgwee)/100)}</strong><p className="mt-2 text-xs text-muted-foreground">{role==='page_owner'?`85% partner share · 15% ADSPACE (${formatKwacha(shares.commission/100)})`:'Booking value, not confirmed payments.'} Payments are arranged manually outside AdSpace.</p></div>
+ <div className="mt-6 flex flex-wrap gap-2"><Button asChild><Link to={role==='page_owner'?'/create-store':'/browse'} search={{}}>{role==='page_owner'?'Create store':'Find a page'}</Link></Button><Button variant="outline" asChild><Link to="/notifications">Notifications</Link></Button></div>
+ {role==='page_owner'&&<section className="mt-8"><h2 className="text-xl font-semibold">My stores</h2>{!d.stores.length&&<p className="mt-3 text-sm text-muted-foreground">No stores yet. Create your first store.</p>}<div className="mt-3 grid gap-3 md:grid-cols-2">{d.stores.map(s=><div key={s.id} className="rounded-lg border border-border bg-card p-4"><div className="flex justify-between gap-3"><h3 className="font-semibold">{s.name}</h3><span className="text-xs text-primary">{s.published?'Live':'Hidden'}</span></div><p className="mt-2 break-all text-xs text-muted-foreground">{publicStoreUrl(s.slug)}</p><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={()=>copy(s.slug)}>Copy link</Button>{s.published&&<Button size="sm" variant="outline" asChild><a href={`https://wa.me/?text=${encodeURIComponent(storeShareText(s.name,s.slug))}`} target="_blank" rel="noreferrer">WhatsApp</a></Button>}<Button size="sm" variant="outline" asChild><Link to="/stores/$id/edit" params={{id:s.id}}>Edit</Link></Button>{s.published&&<Button size="sm" variant="ghost" asChild><Link to="/store/$slug" params={{slug:s.slug}}>View</Link></Button>}<Button size="sm" variant="ghost" disabled={mutation.isPending} onClick={()=>mutation.mutate({data:{id:s.id,published:!s.published}})}>{s.published?'Hide':'Publish'}</Button></div></div>)}</div></section>}
+ <section className="mt-8"><h2 className="text-xl font-semibold">{role==='page_owner'?'Bookings & jobs':'My campaigns'}</h2><nav aria-label="Filter bookings" className="mt-3 flex flex-wrap gap-2">{['all','pending','active','published','completed'].map(f=><Button key={f} size="sm" variant={filter===f?'default':'outline'} asChild><Link to="/dashboard" search={{role,filter:f}}>{f==='published'?'Confirm proof':f.charAt(0).toUpperCase()+f.slice(1)}</Link></Button>)}</nav>
+ {!d.items.length?<p className="mt-5 text-sm text-muted-foreground">No {filter==='all'?'':filter+' '}bookings yet.</p>:<div className="mt-4 divide-y divide-border border-y border-border">{d.items.map(b=><Link key={b.id} to="/bookings/$id" params={{id:b.id}} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-4"><div className="min-w-0"><p className="truncate font-semibold">{b.campaign_name}</p><p className="text-xs text-muted-foreground">{b.package_name} · {STATUS_LABELS[b.lifecycle]??b.lifecycle}</p>{b.deadline_at&&<p className="mt-1 text-xs text-muted-foreground">Due {new Date(b.deadline_at).toLocaleString('en-ZM',{timeZone:'Africa/Lusaka'})}</p>}</div><div className="text-right"><p className="font-semibold">{formatKwacha(b.amount_ngwee/100)}</p><p className="mt-1 text-xs text-primary">{role==='page_owner'?(b.lifecycle==='pending'?'Review booking':b.lifecycle==='completed'?'View job':'Open job'):(b.lifecycle==='published'?'Confirm post is live':'View campaign')}</p></div></Link>)}</div>}
+ <div className="mt-4 flex items-center gap-3">{page>1&&<Button variant="outline" size="sm" asChild><Link to="/dashboard" search={{role,filter,page:page-1}}>Previous</Link></Button>}{d.count>20&&<span className="text-xs text-muted-foreground">Page {page}</span>}{page*20<d.count&&<Button variant="outline" size="sm" asChild><Link to="/dashboard" search={{role,filter,page:page+1}}>Next</Link></Button>}</div></section></>;
 }

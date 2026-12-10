@@ -94,7 +94,7 @@ export function filterListings(list: Listing[], f: ListingFilters): Listing[] {
 
 export const STEPS = [
   { title: "Browse pages", text: "Compare audiences and prices — no account needed." },
-  { title: "Book a package", text: "Pick an ad, choose a date and upload your artwork." },
-  { title: "Pay by mobile money", text: "Airtel Money, MTN MoMo, Zamtel Kwacha or bank transfer." },
+  { title: "Book a package", text: "Pick a format and send your caption and media." },
+  { title: "Owner reviews", text: "Agree terms and materials. Arrange payment manually." },
   { title: "Get proof", text: "The page publishes your ad and sends a screenshot and link." },
 ];

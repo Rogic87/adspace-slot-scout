@@ -33,9 +33,10 @@ function StorePage() {
   const url = publicStoreUrl(s.slug);
   const shareText = storeShareText(s.name,s.slug);
 
+  async function copy() { try { await navigator.clipboard.writeText(url); toast.success("Link copied"); } catch { toast.error("Could not copy. Copy the address from your browser."); } }
   async function share() {
     if (navigator.share) { try { await navigator.share({ title: s.name, url }); } catch { /* cancelled */ } }
-    else { navigator.clipboard.writeText(url); toast.success("Link copied"); }
+    else { await copy(); }
   }
 
   return (
@@ -45,7 +46,7 @@ function StorePage() {
           <p className="flex items-center gap-2 font-display text-lg font-semibold"><CheckCircle2 className="h-5 w-5 text-primary" />Your store is live</p>
           <p className="mt-1 break-all text-sm">{url}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => { navigator.clipboard.writeText(url); toast.success("Link copied"); }}><Copy className="h-4 w-4" />Copy Link</Button>
+            <Button size="sm" onClick={copy}><Copy className="h-4 w-4" />Copy Link</Button>
             <Button size="sm" variant="outline" asChild><a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer">WhatsApp</a></Button>
             <Button size="sm" variant="outline" asChild><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">Facebook</a></Button>
             <Button size="sm" variant="outline" onClick={share}><Share2 className="h-4 w-4" />Share Store</Button>
@@ -54,7 +55,7 @@ function StorePage() {
         </div>
       )}
       <div className="flex items-start gap-4">
-        <PageAvatar name={s.name} />
+        {s.profileUrl?<img src={s.profileUrl} alt={`${s.name} profile`} width={64} height={64} fetchPriority="high" className="size-16 shrink-0 rounded-full object-cover"/>:<PageAvatar name={s.name} />}
         <div>
           <h1 className="font-display text-3xl font-bold">{s.name}</h1>
           <p className="text-sm text-muted-foreground">{[s.category, s.market].filter(Boolean).join(" · ")}</p>
@@ -80,6 +81,7 @@ function StorePage() {
           </div>
         ))}
       </div>
+      <Button variant="outline" className="mt-6" onClick={copy}>Copy store link</Button>
       <p className="mt-8 text-sm text-muted-foreground">Own a page? <Link to="/create-store" className="font-semibold text-primary">Create your ADSPACE store</Link></p>
     </div>
   );

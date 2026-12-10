@@ -1,4 +1,9 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
+import { listPublicStores } from '@/lib/stores.functions';
+import { formatKwacha } from '@/lib/listings';
+import { Button } from '@/components/ui/button';
+const storesQuery = queryOptions({ queryKey: ['public-stores'], queryFn: () => listPublicStores() });
 import { SlidersHorizontal } from "lucide-react";
 import { ListingCard } from "@/components/ListingCard";
 import { CATEGORIES, FORMATS, LISTINGS, MARKETS, PLATFORMS, filterListings, type ListingFilters } from "@/lib/listings";
@@ -11,12 +16,17 @@ export const Route = createFileRoute("/browse")({
     q: str(s["q"]), platform: str(s["platform"]), category: str(s["category"]), format: str(s["format"]), market: str(s["market"]),
     maxPrice: num(s["maxPrice"]), minFollowers: num(s["minFollowers"]), available: s["available"] === true || s["available"] === "true" ? true : undefined,
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(storesQuery),
+  errorComponent: () => <div className="container-page py-10">Could not load pages. Refresh and try again.</div>,
+  notFoundComponent: () => <div className="container-page py-10">Pages unavailable.</div>,
   head: () => ({
     meta: [
       { title: "Browse Advertising Spaces — AdSpace" },
       { name: "description", content: "Filter Zambian social media pages by platform, category, price, audience size and ad format." },
       { property: "og:title", content: "Browse Advertising Spaces — AdSpace" },
       { property: "og:description", content: "Compare Zambian social pages and their ad prices in Kwacha." },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
     ],
   }),
   component: Browse,
@@ -37,13 +47,16 @@ const opts = (a: readonly string[]) => a.map((v) => ({ v, l: v }));
 
 function Browse() {
   const f = Route.useSearch();
+  const { data: stores } = useSuspenseQuery(storesQuery);
+  const published = stores.filter(s => (!f.q || `${s.name} ${s.category}`.toLowerCase().includes(f.q.toLowerCase())) && (!f.category || s.category === f.category) && (!f.maxPrice || (s.fromPrice !== null && s.fromPrice <= f.maxPrice)));
   const navigate = useNavigate({ from: "/browse" });
   const set = (patch: Partial<ListingFilters>) => navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
   const results = filterListings(LISTINGS, f);
 
   return (
     <div className="container-page py-8">
-      <h1 className="text-3xl font-bold">Advertising spaces</h1>
+      <h1 className="text-3xl font-bold">Explore Facebook Pages</h1>
+      <section className="mt-6"><h2 className="text-xl font-semibold">Published stores</h2><div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{published.map(s => <div key={s.slug} className="rounded-lg border border-border bg-card p-4"><h3 className="font-semibold">{s.name}</h3><p className="mt-1 text-sm text-muted-foreground">{s.category}</p>{s.fromPrice!==null&&<p className="mt-3 font-semibold">From {formatKwacha(s.fromPrice)}</p>}<Button asChild className="mt-3"><Link to="/store/$slug" params={{slug:s.slug}}>View rate card</Link></Button></div>)}</div>{!published.length&&<p className="mt-3 text-sm text-muted-foreground">No published stores match. Try another search.</p>}</section>
       <input defaultValue={f.q} onChange={(e) => set({ q: e.target.value || undefined })} placeholder="Search by page name or topic"
         className="mt-4 h-11 w-full rounded-lg border border-input bg-card px-3 text-sm" aria-label="Search" />
       <div className="mt-4 rounded-xl border border-border bg-card p-4">
@@ -61,7 +74,7 @@ function Browse() {
           </label>
         </div>
       </div>
-      <p className="mt-6 text-sm text-muted-foreground">{results.length} space{results.length === 1 ? "" : "s"} found</p>
+      <p className="mt-6 text-sm text-muted-foreground">Sample listings · not bookable · {results.length} examples</p>
       {results.length ? (
         <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{results.map((l) => <ListingCard key={l.id} listing={l} />)}</div>
       ) : (

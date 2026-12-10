@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { AccountForm } from '@/components/AccountForm';
 import { useAppUser } from '@/components/SessionContext';
 import { enrollAccount } from '@/lib/account.functions';
-import { CATEGORIES, PLATFORMS, type Platform } from '@/lib/listings';
+import { CATEGORIES } from '@/lib/listings';
 import { clearDraft, draftProblems, emptyDraft, loadDraft, saveDraft, type StoreDraft } from '@/lib/store-draft';
 import { publishDraft } from '@/lib/publish-store';
 import { pageHead } from '@/lib/metadata';
@@ -23,7 +23,7 @@ function CreateStore(){
  return <div className="container-page max-w-xl py-8"><h1 className="font-display text-3xl font-bold">Create your store</h1><form className="mt-6 space-y-5" onSubmit={e=>{e.preventDefault();publish.mutate();}}>
  <div><Label htmlFor="name">Page name</Label><Input id="name" required minLength={2} maxLength={80} value={draft.name} onChange={e=>set('name',e.target.value)} placeholder="Rogic Media"/></div>
  <div><Label htmlFor="cat">Category</Label><select id="cat" className="h-10 w-full rounded-md border border-input bg-background px-3" value={draft.category} onChange={e=>set('category',e.target.value)}><option value="">Choose category</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
- <div className="grid grid-cols-[8rem_minmax(0,1fr)] gap-2"><select aria-label="Platform" className="h-10 rounded-md border border-input bg-background px-2" value={draft.socials[0]?.platform??'Facebook'} onChange={e=>set('socials',[{platform:e.target.value as Platform,url:draft.socials[0]?.url??''}])}>{PLATFORMS.map(p=><option key={p}>{p}</option>)}</select><Input aria-label="Page link" type="url" required placeholder="https://facebook.com/rogicmedia" value={draft.socials[0]?.url??''} onChange={e=>set('socials',[{platform:draft.socials[0]?.platform??'Facebook',url:e.target.value}])}/></div>
+ <div><Label htmlFor="facebook">Facebook username or link (optional)</Label><div className="mt-1 flex items-center gap-2"><span className="text-sm text-muted-foreground">facebook.com/</span><Input id="facebook" placeholder="@rogicmedia" value={draft.socials[0]?.url??''} onChange={e=>set('socials',[{platform:'Facebook',url:e.target.value}])}/></div><p className="mt-1 text-xs text-muted-foreground">No username? Leave blank. Visitors can search your page name.</p></div>
  <div><Label htmlFor="followers">Followers</Label><Input id="followers" type="number" min="0" max="1000000000" step="1" placeholder="120000" value={draft.followers??''} onChange={e=>set('followers',e.target.value)}/></div>
  <div><Label htmlFor="profile">Profile photo</Label><Input id="profile" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPhoto(e.target.files?.[0]??null)}/></div>
  <section><h2 className="text-xl font-semibold">Rate card</h2><div className="mt-3 divide-y divide-border">{draft.packages.map((p,i)=><div key={p.format} className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 py-3"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.enabled} onChange={e=>set('packages',draft.packages.map((x,j)=>j===i?{...x,enabled:e.target.checked}:x))}/>{p.format}</label><Input aria-label={`${p.format} price (K)`} type="number" min="0.01" step="0.01" placeholder="K" disabled={!p.enabled} required={p.enabled} value={p.price} onChange={e=>set('packages',draft.packages.map((x,j)=>j===i?{...x,price:e.target.value}:x))}/></div>)}</div></section>

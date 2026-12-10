@@ -30,6 +30,6 @@ export function canInitiateCheckout(booking: BookingApproval, actorId: string): 
 /** Amounts are integer ngwee, keeping the two shares exactly equal to the total. */
 export function commissionShares(amountNgwee: number) {
   if (!Number.isSafeInteger(amountNgwee) || amountNgwee <= 0) throw new Error("Invalid booking amount");
-  const commissionNgwee = Math.round(amountNgwee * 15 / 100);
+  const commissionNgwee = Math.round(amountNgwee * 20 / 100);
   return { commissionNgwee, partnerNgwee: amountNgwee - commissionNgwee };
 }

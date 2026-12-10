@@ -28,7 +28,7 @@ describe("booking checkout prerequisites", () => {
   it("closed requests cannot enter checkout", () => {
     expect(canInitiateCheckout({ ...approved, closed: true }, "advertiser")).toBe(false);
   });
-  it("allocates 15 percent to AdSpace and 85 percent to the partner", () => {
-    expect(commissionShares(120000)).toEqual({ commissionNgwee: 18000, partnerNgwee: 102000 });
+  it("allocates 20 percent to AdSpace and 80 percent to the partner", () => {
+    expect(commissionShares(120000)).toEqual({ commissionNgwee: 24000, partnerNgwee: 96000 });
   });
 });

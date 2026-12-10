@@ -5,10 +5,10 @@ import { STEPS } from "@/lib/listings";
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
     meta: [
-      { title: "How AdSpace Works — Book, Pay, Get Proof" },
-      { name: "description", content: "How booking social media ads on AdSpace works: browse, book, pay by mobile money and receive proof of publishing." },
+      { title: "How AdSpace Works — Book, Get Proof" },
+      { name: "description", content: "How booking social media ads on AdSpace works: browse, send materials, arrange payment manually and receive publication proof." },
       { property: "og:title", content: "How AdSpace Works" },
-      { property: "og:description", content: "Browse, book, pay by mobile money and get proof your ad was published." },
+      { property: "og:description", content: "Book Facebook ads and receive publication proof. Payments and refunds are manual." },
     ],
   }),
   component: HowItWorks,
@@ -29,7 +29,7 @@ function HowItWorks() {
       </ol>
       <div className="mt-8 rounded-xl bg-secondary p-5 text-sm">
         <h2 className="font-semibold">Fees</h2>
-        <p className="mt-1 text-muted-foreground">Advertisers pay the listed price. AdSpace keeps a 15% commission and the page owner receives 85%. Payments are checked by our team by hand — they are not automatic.</p>
+        <p className="mt-1 text-muted-foreground">Advertisers pay the listed price. AdSpace keeps a 20% commission and the page owner receives 80%. Payments are arranged manually outside AdSpace. Dashboard earnings are estimates, not confirmed payouts.</p>
       </div>
       <Button asChild size="lg" className="mt-8"><Link to="/browse" search={{}}>Browse Advertising Spaces</Link></Button>
     </div>
